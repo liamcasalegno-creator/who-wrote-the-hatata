@@ -1,0 +1,5 @@
+Start website.command
+.DS_Store
+.env*
+.gitignore
+.vercel

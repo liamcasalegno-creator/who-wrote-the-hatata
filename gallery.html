@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gallery — Who wrote the Ḥatäta?</title>
+  <meta name="description" content="Walk round the presentation: nine slides hung in a gallery, each with its recorded talk." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Oswald:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="gallery.css?v=6" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16'/><text x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial'>Ḥ</text></svg>" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body class="is-loading">
+
+  <canvas class="room" aria-label="A gallery room with the nine slides of the presentation hung on the walls"></canvas>
+
+  <!-- Top bar -->
+  <header class="bar">
+    <a href="index.html" class="bar__logo" aria-label="Back to the main site"><span class="bar__mark">Ḥ</span>Ḥatäta</a>
+    <nav class="bar__nav">
+      <a href="index.html">← Main site</a>
+      <button type="button" data-open-about>About this website</button>
+      <a href="index.html#references">References</a>
+    </nav>
+    <div class="bar__right">
+      <div class="toggle" role="tablist" aria-label="View">
+        <button type="button" class="toggle__btn is-active" data-view="gallery" role="tab" aria-selected="true">Gallery</button>
+        <button type="button" class="toggle__btn" data-view="list" role="tab" aria-selected="false">List</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Walking caption -->
+  <div class="caption" aria-live="polite">
+    <p class="kicker" data-kicker>You are walking past</p>
+    <h1 class="caption__title" data-title>Who wrote the Ḥatäta</h1>
+    <button type="button" class="caption__more" data-look>Look closer →</button>
+  </div>
+
+  <div class="walk">
+    <div class="walk__btns">
+      <button type="button" class="round" data-prev aria-label="Walk left">←</button>
+      <button type="button" class="round" data-next aria-label="Walk right">→</button>
+    </div>
+    <p class="kicker walk__hint"><span>Scroll or drag to walk round</span><span>Click a slide to hear that part</span></p>
+  </div>
+
+  <!-- Close-up controls -->
+  <div class="close-ui" aria-hidden="true">
+    <button type="button" class="close-ui__back" data-back>← Back to the room <span class="kbd">Esc</span></button>
+    <div class="close-ui__panel">
+      <div class="close-ui__row">
+        <button type="button" class="close-ui__play" data-toggle aria-label="Pause"><span></span></button>
+        <div class="close-ui__info">
+          <p class="kicker"><span data-close-num>01</span> / 09 · <span data-close-time>0:00</span> / <span data-close-dur>0:00</span></p>
+          <p class="close-ui__title" data-close-title>Who wrote the Ḥatäta</p>
+        </div>
+        <button type="button" class="close-ui__next" data-close-next>Next part →</button>
+      </div>
+      <div class="close-ui__progress" data-seek><span data-close-fill></span></div>
+    </div>
+  </div>
+
+  <!-- List view -->
+  <section class="list" aria-hidden="true">
+    <div class="list__inner">
+      <p class="kicker">The presentation · nine parts</p>
+      <h2 class="list__title">Who wrote the Ḥatäta</h2>
+      <ol class="list__rows" data-list></ol>
+    </div>
+  </section>
+
+  <!-- About panel -->
+  <section class="about" aria-hidden="true" role="dialog" aria-label="About this website">
+    <div class="about__inner">
+      <button type="button" class="about__close" data-close-about>Close ✕</button>
+      <p class="kicker">About this website</p>
+      <h2 class="about__title">I made this website</h2>
+      <p>This website presents my oral presentation for African Philosophy, <em>Who wrote the Ḥatäta? Zera Yacob, Giusto da Urbino and the politics of authorship</em>.</p>
+      <p><strong>How.</strong> I made nine slides in Canva and recorded a talk for each one. Then I designed and built this website myself.</p>
+      <p><strong>Why.</strong> A talk is meant to be followed, not opened as a file. So the user experience is part of the assignment.</p>
+      <p class="about__made">Slides and recordings: Canva · Website: HTML, CSS, JavaScript, with GSAP, Lenis and three.js</p>
+      <a href="index.html#how" class="about__link">See it on the main site →</a>
+    </div>
+  </section>
+
+  <div class="curtain" aria-hidden="true"><span class="curtain__text">Back to the site</span></div>
+
+  <!-- Loader -->
+  <div class="loader"><p class="kicker">Hanging the slides…</p><span class="loader__bar"><span></span></span></div>
+
+  <noscript><p class="nojs">This gallery needs JavaScript. <a href="index.html">Open the main site</a>.</p></noscript>
+
+  <script type="module" src="gallery.js?v=6"></script>
+  <script>
+    setTimeout(function () {
+      if (!document.body.classList.contains('is-loading')) return;
+      var l = document.querySelector('.loader');
+      l.innerHTML = '<p class="kicker">The gallery could not start.</p>' +
+        (location.protocol === 'file:' ? '<p style="max-width:28rem;text-align:center">Open it through the local server: double-click <b>Start website.command</b>, or run <code>python3 serve.py</code>.</p>' : '<p><a href="" style="text-decoration:underline">Reload the page</a></p>');
+    }, 9000);
+  </script>
+</body>
+</html>
