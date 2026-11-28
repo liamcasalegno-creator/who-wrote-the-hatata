@@ -735,11 +735,19 @@
   }
   $('.btn-burger').addEventListener('click', () => toggleMenu());
 
+  /* ---------- Decode the scroll-story images ahead of time, so the first scroll never stutters ---------- */
+  function predecode() {
+    $$('.deck__card img, .gwin img, .duo img').forEach((img) => {
+      img.loading = 'eager';
+      if (img.decode) img.decode().catch(() => {});
+    });
+  }
+
   /* ---------- Boot ---------- */
   window.addEventListener('load', () => {
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
       // run each part on its own so one failure can never freeze the page
-      [initSliders, initReveals, initScenes, initCursor, initTransitions, initMagnetic, initStatus, initTimeline, initPlayer, runIntro].forEach((fn) => {
+      [initSliders, initReveals, initScenes, initCursor, initTransitions, initMagnetic, initStatus, initTimeline, initPlayer, predecode, runIntro].forEach((fn) => {
         try { fn(); } catch (err) { console.error(fn.name, err); if (fn === runIntro) finishIntro(); }
       });
       // safety net: never leave the intro covering the page
