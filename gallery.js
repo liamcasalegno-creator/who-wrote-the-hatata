@@ -35,7 +35,8 @@ try {
   setView('list');
   throw e;
 }
-renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.setPixelRatio(Math.min(1.75, devicePixelRatio));
+let dirty = 3;            // frames still to draw; the room is only redrawn when something changes
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const BG = 0xf2f2f0;
@@ -158,6 +159,7 @@ const totalToLoad = SLIDES.length;
 const loaderFill = $('.loader__bar span');
 
 function onTexLoaded() {
+  dirty = 3;
   loaded++;
   loaderFill.style.transform = `scaleX(${loaded / totalToLoad})`;
   if (loaded === totalToLoad) setTimeout(() => document.body.classList.remove('is-loading'), 250);
@@ -494,13 +496,15 @@ function updateHover() {
   if (obj !== hovered) {
     if (hovered) hovered.scale.setScalar(1);
     hovered = obj;
+    dirty = 3;
     canvas.classList.toggle('is-hover', !!obj);
   }
-  if (hovered && mode === 'walk') hovered.scale.lerp(new THREE.Vector3(1.03, 1.03, 1), 0.15);
+  if (hovered && mode === 'walk' && hovered.scale.x < 1.029) { hovered.scale.lerp(new THREE.Vector3(1.03, 1.03, 1), 0.15); dirty = 2; }
 }
 
 /* ---------- Resize + loop ---------- */
 function resize() {
+  dirty = 3;
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
@@ -525,6 +529,7 @@ function tick() {
   }
 
   const kc = reduceMotion ? 1 : 1 - Math.pow(0.02, dt);
+  if (camPos.distanceToSquared(wantPos) > 1e-7 || camLook.distanceToSquared(wantLook) > 1e-7 || Math.abs(targetF - f) > 1e-4) dirty = 2;
   camPos.lerp(wantPos, kc);
   camLook.lerp(wantLook, kc);
   camera.position.copy(camPos);
@@ -532,7 +537,8 @@ function tick() {
 
   updateCaption();
   updateHover();
-  renderer.render(scene, camera);
+  if (!video.paused && closeIndex >= 0) dirty = 1;   // a talk playing on the wall
+  if (dirty > 0) { renderer.render(scene, camera); dirty--; }
   requestAnimationFrame(tick);
 }
 

@@ -1010,3 +1010,17 @@ em { font-style: italic; }
   width: min(100cqw, 145cqh); height: min(100cqh, 69cqw);
 }
 .how__frame .browser { position: absolute; inset: 0; }
+
+/* ===== Performance: no per-frame blur, blending or large repaints ===== */
+.header { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255,255,255,.96); }
+.intro__hero::after, .verdict__img::after, .case-card__img::after { display: none; }
+.duo__tag { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255,255,255,.95); }
+.duo__b, .duo__line { will-change: clip-path, left; }
+.intro-imgs__item { will-change: transform; backface-visibility: hidden; }
+.deck__card img { box-shadow: 0 .5rem 1rem -.6rem rgba(0,0,0,.4); }
+.gwin { clip-path: none !important; border-radius: 14px; overflow: hidden; will-change: transform; transform: scale(.56); }
+.gwin img { will-change: transform; }
+.no-motion .gwin { transform: none; }
+.cursor { mix-blend-mode: normal; filter: none; background: #000; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9); will-change: transform; }
+.cursor.is-label { box-shadow: none; }
+.why__text .w { will-change: opacity; }

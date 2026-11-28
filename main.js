@@ -63,6 +63,7 @@
   const heroParts = () => [$('.intro h1'), $('.intro h2'), ...$$('.intro__info .mask > *')];
   function prepHero() {
     gsap.set('.header', { autoAlpha: 0 });
+    gsap.set('.intro__hero', { autoAlpha: 0 });   // shown only once the intro image has landed on it
     gsap.set(heroParts(), { yPercent: 115 });
     gsap.set('.intro__info-line', { scaleX: 0 });
     gsap.set('.intro__head .label', { autoAlpha: 0, y: 12 });
@@ -81,6 +82,11 @@
         .to(duo, { '--split': '50%', duration: 3.2, ease: 'sine.inOut' });
     };
     gsap.fromTo(duo, { '--split': '100%' }, { '--split': '50%', duration: 1.4, ease: sharpInOut, onComplete: startDrift });
+    ScrollTrigger.create({
+      trigger: '.intro', start: 'top top', end: 'bottom top',
+      onLeave: () => drift && drift.pause(),
+      onEnterBack: () => drift && drift.resume()
+    });
     duo.addEventListener('pointermove', (e) => {
       if (drift) drift.pause();
       const r = duo.getBoundingClientRect();
@@ -116,6 +122,7 @@
   }
 
   function finishIntro() {
+    gsap.set('.intro__hero', { autoAlpha: 1 });
     setTimeout(startDuo, 400);
     const overlay = $('.intro-imgs');
     if (overlay) overlay.style.display = 'none';
@@ -162,6 +169,7 @@
     items.forEach((el, i) => gsap.set(el, {
       position: 'fixed', top: 0, left: 0, margin: 0,
       x: start[i].left, y: start[i].top, width: start[i].width, height: start[i].height,
+      scale: 1, transformOrigin: '0 0', force3D: true,
       zIndex: el === main ? 2 : 1
     }));
 
@@ -179,8 +187,7 @@
       gsap.set(el, {
         x: s.left + (c.x - s.left) * spin.p,
         y: s.top + (c.y - s.top) * spin.p,
-        width: s.width + (c.w - s.width) * spin.p,
-        height: s.height + (c.h - s.height) * spin.p
+        scale: (s.width + (c.w - s.width) * spin.p) / s.width
       });
     });
 
@@ -199,8 +206,13 @@
       .addLabel('collapse', 'shrink+=1.0')
       .set(items.filter((el) => el !== main), { autoAlpha: 0 }, 'collapse')
       .set(overlay, { backgroundColor: 'transparent' }, 'collapse+=.05')
+      .to('.intro-skip', { autoAlpha: 0, duration: 0.3 }, 'collapse')
       .add(() => {
         const r = heroImg.getBoundingClientRect();
+        // hand the main image over from a scaled layer to a real box for the final expand
+        const sc = gsap.getProperty(main, 'scale');
+        const mw = main.offsetWidth * sc;
+        gsap.set(main, { width: mw, height: mw, scale: 1 });
         gsap.to(main, { x: r.left, y: r.top, width: r.width, height: r.height, duration: 1.2, ease: sharpInOut });
       }, 'collapse+=.05')
       .add(() => revealHero(), 'collapse+=.65')
@@ -310,7 +322,7 @@
       gsap.set('.why__text .w', { opacity: 1 });
       $$('.tech').forEach((el) => el.classList.add('is-on'));
       $('.why__hl') && $('.why__hl').style.setProperty('--hl', 1);
-      gsap.set('.gwin', { clipPath: 'inset(0% 0% 0% 0% round 0px)' });
+      gsap.set('.gwin', { scale: 1 });
       gsap.set(['.gwin__shade', '.gwin__copy > *'], { opacity: 1, y: 0 });
       return;
     }
@@ -401,7 +413,7 @@
       defaults: { ease: 'power2.inOut' },
       scrollTrigger: { trigger: '.scene--gallery', start: 'top top', end: '+=170%', pin: true, scrub: 0.8 }
     });
-    gal.fromTo('.gwin', { clipPath: 'inset(18% 22% 18% 22% round 18px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.2 })
+    gal.fromTo('.gwin', { scale: 0.56 }, { scale: 1, duration: 1.2, force3D: true })
       .to('.gwin img', { scale: 1, duration: 1.2 }, 0)
       .to('.gwin__shade', { opacity: 1, duration: 0.5 }, 1)
       .to('.gwin__copy > *', { opacity: 1, y: 0, duration: 0.5, stagger: 0.12, ease: 'power3.out' }, 1.1)
